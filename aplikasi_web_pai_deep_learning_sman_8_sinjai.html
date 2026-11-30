@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAI DeepLearn - SMAN 8 SINJAI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            850: '#04553b',
+                            900: '#02402c',
+                            950: '#01291c'
+                        },
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .tab-btn.active {
+            border-bottom: 3px solid #059669;
+            color: #059669;
+            font-weight: 700;
+        }
+        /* Style Cetak Portofolio */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-report, #printable-report * {
+                visibility: visible;
+            }
+            #printable-report {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                color: black;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 hidden bg-emerald-900 text-white px-5 py-3 rounded-xl shadow-2xl z-50 transition-all flex items-center space-x-3 border border-gold-500/30">
+        <i id="toast-icon" class="fas fa-check-circle text-gold-400 text-xl"></i>
+        <span id="toast-msg">Notifikasi</span>
+    </div>
+
+    <!-- MAIN HEADER WITH SCHOOL IDENTITY -->
+    <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-xl sticky top-0 z-40 border-b border-emerald-700/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                
+                <!-- Identitas Sekolah & Aplikasi -->
+                <div class="flex items-center space-x-3.5">
+                    <div class="p-3 bg-emerald-800/80 rounded-2xl border border-emerald-500/40 shadow-inner flex items-center justify-center">
+                        <i class="fas fa-school text-2xl text-gold-400"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-bold uppercase tracking-wider bg-gold-500/20 text-gold-300 px-2.5 py-0.5 rounded-full border border-gold-500/40">SMAN 8 SINJAI</span>
+                            <span class="text-xs text-emerald-300 font-medium hidden sm:inline">• Kelas X SMA</span>
+                        </div>
+                        <h1 class="text-xl md:text-2xl font-extrabold tracking-tight mt-0.5 text-white">PAI DeepLearn</h1>
+                        <p class="text-xs text-emerald-200/90 flex items-center gap-1.5 mt-0.5">
+                            <i class="fas fa-user-tie text-gold-400"></i> Guru Pengampu: <span class="font-semibold text-white">ISRAYANA, S.Pd.</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Progres Belajar & Badge Siswa -->
+                <div class="flex items-center space-x-4 bg-emerald-950/60 p-2.5 rounded-2xl border border-emerald-700/50 backdrop-blur-sm">
+                    <div class="text-right">
+                        <div class="text-[11px] text-emerald-300 font-medium">Progres Pembelajaran</div>
+                        <div class="text-xs font-bold text-gold-400" id="overall-progress-text">0 / 4 Modul Selesai</div>
+                    </div>
+                    <div class="w-20 sm:w-28 bg-emerald-900/90 rounded-full h-2.5 border border-emerald-600/40 overflow-hidden">
+                        <div id="overall-progress-bar" class="bg-gradient-to-r from-emerald-400 to-gold-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="h-8 w-px bg-emerald-700/80"></div>
+                    <div class="flex items-center space-x-1.5 px-1" title="Lencana Pencapaian">
+                        <i class="fas fa-medal text-gold-400 text-xl"></i>
+                        <span id="badge-count" class="font-extrabold text-white text-sm">0</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- TAB NAVIGATION -->
+    <nav class="bg-white border-b border-slate-200 shadow-xs sticky top-[75px] z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-6 sm:space-x-8 overflow-x-auto">
+                <button onclick="switchTab('modules')" id="tab-modules" class="tab-btn active py-4 px-1 text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-700 flex items-center space-x-2 whitespace-nowrap">
+                    <i class="fas fa-book-open"></i>
+                    <span>Modul Pembelajaran</span>
+                </button>
+                <button onclick="switchTab('simulations')" id="tab-simulations" class="tab-btn py-4 px-1 text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-700 flex items-center space-x-2 whitespace-nowrap">
+                    <i class="fas fa-hands-wash"></i>
+                    <span>Simulasi Fardhu Kifayah</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn py-4 px-1 text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-700 flex items-center space-x-2 whitespace-nowrap">
+                    <i class="fas fa-brain"></i>
+                    <span>Studi Kasus & Kuis Kritis</span>
+                </button>
+                <button onclick="switchTab('actionplan')" id="tab-actionplan" class="tab-btn py-4 px-1 text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-700 flex items-center space-x-2 whitespace-nowrap">
+                    <i class="fas fa-tasks"></i>
+                    <span>Aksi Nyata & Portofolio</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT AREA -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- SECTION 1: MODUL PEMBELAJARAN (DEEP LEARNING) -->
+        <section id="sec-modules" class="space-y-6">
+            <!-- Grid Pilihan Modul -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div onclick="loadModule(1)" id="mod-card-1" class="cursor-pointer bg-white p-5 rounded-2xl border-2 border-emerald-500 shadow-sm hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[11px] font-bold px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full">Modul 1</span>
+                        <i id="mod-check-1" class="fas fa-circle-check text-slate-300 text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Berbusana Muslim/Muslimah</h3>
+                    <p class="text-xs text-slate-500">Menjaga Kehormatan Diri di Era Digital</p>
+                </div>
+
+                <div onclick="loadModule(2)" id="mod-card-2" class="cursor-pointer bg-white p-5 rounded-2xl border-2 border-transparent hover:border-emerald-300 shadow-sm hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[11px] font-bold px-2.5 py-1 bg-teal-100 text-teal-800 rounded-full">Modul 2</span>
+                        <i id="mod-check-2" class="fas fa-circle-check text-slate-300 text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Meneladani Asmaul Husna</h3>
+                    <p class="text-xs text-slate-500">Al-Karim, Al-Mu'min & Al-Wakil dalam Aksi</p>
+                </div>
+
+                <div onclick="loadModule(3)" id="mod-card-3" class="cursor-pointer bg-white p-5 rounded-2xl border-2 border-transparent hover:border-emerald-300 shadow-sm hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[11px] font-bold px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full">Modul 3</span>
+                        <i id="mod-check-3" class="fas fa-circle-check text-slate-300 text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Menjauhi Pergaulan Bebas</h3>
+                    <p class="text-xs text-slate-500">Analisis Dampak Moral & Kesehatan Menyeluruh</p>
+                </div>
+
+                <div onclick="loadModule(4)" id="mod-card-4" class="cursor-pointer bg-white p-5 rounded-2xl border-2 border-transparent hover:border-emerald-300 shadow-sm hover:shadow-md transition">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="text-[11px] font-bold px-2.5 py-1 bg-purple-100 text-purple-800 rounded-full">Modul 4</span>
+                        <i id="mod-check-4" class="fas fa-circle-check text-slate-300 text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-1">Pengurusan Jenazah</h3>
+                    <p class="text-xs text-slate-500">Fardhu Kifayah & Empati Kepedulian Sosial</p>
+                </div>
+            </div>
+
+            <!-- Banner Tahapan Deep Learning -->
+            <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white rounded-2xl p-6 shadow-lg border border-emerald-700/50">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <div>
+                        <span id="current-mod-badge" class="text-[10px] font-extrabold uppercase tracking-widest text-gold-400 bg-emerald-950/90 px-3 py-1 rounded-full border border-gold-500/30">MODUL 1 HASIL PEMBELAJARAN</span>
+                        <h2 id="current-mod-title" class="text-xl md:text-2xl font-extrabold mt-2 text-white">Berbusana Muslim & Muslimah Sesuai Syariat</h2>
+                    </div>
+                    <div class="mt-4 md:mt-0 flex space-x-2">
+                        <button onclick="changeStage('prev')" class="px-3.5 py-2 bg-emerald-800/80 hover:bg-emerald-700 text-xs font-semibold rounded-xl border border-emerald-600/60 transition">
+                            <i class="fas fa-chevron-left mr-1"></i> Tahap Sebelum
+                        </button>
+                        <button onclick="changeStage('next')" class="px-3.5 py-2 bg-gold-500 hover:bg-gold-600 text-emerald-950 font-bold text-xs rounded-xl transition shadow">
+                            Tahap Berikutnya <i class="fas fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 Step Nav Buttons -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                    <button onclick="setStage(1)" id="stage-btn-1" class="p-3 rounded-xl bg-emerald-800/80 border-2 border-gold-400 text-white text-xs font-semibold flex flex-col items-center transition">
+                        <span class="w-6 h-6 rounded-full bg-gold-400 text-emerald-950 font-bold flex items-center justify-center text-xs mb-1">1</span>
+                        Eksplorasi Konsep & Dalil
+                    </button>
+                    <button onclick="setStage(2)" id="stage-btn-2" class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-700 text-emerald-300 hover:bg-emerald-800/50 text-xs font-semibold flex flex-col items-center transition">
+                        <span class="w-6 h-6 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-xs mb-1">2</span>
+                        Analisis Dilema Kasus
+                    </button>
+                    <button onclick="setStage(3)" id="stage-btn-3" class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-700 text-emerald-300 hover:bg-emerald-800/50 text-xs font-semibold flex flex-col items-center transition">
+                        <span class="w-6 h-6 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-xs mb-1">3</span>
+                        Jurnal Refleksi Diri
+                    </button>
+                    <button onclick="setStage(4)" id="stage-btn-4" class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-700 text-emerald-300 hover:bg-emerald-800/50 text-xs font-semibold flex flex-col items-center transition">
+                        <span class="w-6 h-6 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-xs mb-1">4</span>
+                        Aksi Nyata & Komitmen
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-slate-200" id="module-content-area">
+                <!-- Inner content populated dynamically -->
+            </div>
+        </section>
+
+        <!-- SECTION 2: SIMULASI FARDHU KIFAYAH -->
+        <section id="sec-simulations" class="hidden space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                <div class="max-w-3xl">
+                    <span class="text-xs font-bold px-3 py-1 bg-purple-100 text-purple-800 rounded-full">Praktik Virtual SMAN 8 Sinjai</span>
+                    <h2 class="text-2xl font-extrabold text-slate-800 mt-2">Simulasi Urutan Pengurusan Jenazah</h2>
+                    <p class="text-slate-600 text-sm mt-1">Susunlah langkah-langkah tata cara perawatan jenazah sesuai dengan petunjuk syariat Islam. Klik panah naik/turun untuk mengatur urutan secara tepat.</p>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-3" id="sim-steps-container">
+                        <!-- Dynamic Steps -->
+                    </div>
+
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 h-fit space-y-4">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center">
+                            <i class="fas fa-info-circle text-emerald-600 mr-2"></i> Petunjuk Syariat
+                        </h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Pengurusan jenazah merupakan kewajiban **Fardhu Kifayah**. Melatih pemahaman prosedural ini bertujuan menumbuhkan rasa kepedulian sosial di masyarakat.
+                        </p>
+                        <div class="pt-2 border-t border-slate-200">
+                            <button onclick="checkSimulationOrder()" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition shadow flex justify-center items-center">
+                                <i class="fas fa-check-double mr-2"></i> Verifikasi Urutan Syariat
+                            </button>
+                        </div>
+                        <div id="sim-feedback" class="hidden p-4 rounded-xl text-xs font-semibold"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: KUIS KRITIS & PENALARAN MORAL -->
+        <section id="sec-quiz" class="hidden space-y-6">
+            <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200 max-w-4xl mx-auto">
+                <div class="flex justify-between items-center pb-4 border-b border-slate-100 mb-6">
+                    <div>
+                        <span class="text-xs font-bold px-3 py-1 bg-amber-100 text-amber-800 rounded-full">Evaluasi Penalaran PAI</span>
+                        <h2 class="text-2xl font-extrabold text-slate-800 mt-1">Kuis Studi Kasus & Etika Muslim</h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 font-medium">Perolehan Nilai</span>
+                        <div id="quiz-score" class="text-xl font-bold text-emerald-600">0 Poin</div>
+                    </div>
+                </div>
+
+                <div id="quiz-container">
+                    <!-- Dynamic Quiz -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: AKSI NYATA & PORTOFOLIO (PRINTABLE) -->
+        <section id="sec-actionplan" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Form Input -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 space-y-4">
+                    <h2 class="text-base font-bold text-slate-800 flex items-center">
+                        <i class="fas fa-bullseye text-emerald-600 mr-2"></i> Komitmen Aksi Nyata
+                    </h2>
+                    <p class="text-xs text-slate-500">Rencanakan perilaku kebaikan yang akan kamu terapkan dalam 7 hari ke depan.</p>
+
+                    <form id="action-plan-form" onsubmit="saveActionPlan(event)" class="space-y-4 pt-1">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Siswa</label>
+                            <input type="text" id="ap-student-name" placeholder="Masukkan nama lengkap kamu..." required class="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas / NISN</label>
+                            <input type="text" id="ap-student-class" placeholder="Contoh: X.1 / 007xxx" required class="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nilai Modul PAI</label>
+                            <select id="ap-module" class="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="Berbusana Muslimah/Muslim">Modul 1: Berbusana Muslim & Kehormatan</option>
+                                <option value="Asmaul Husna">Modul 2: Meneladani Asmaul Husna</option>
+                                <option value="Menjauhi Pergaulan Bebas">Modul 3: Menjauhi Pergaulan Bebas</option>
+                                <option value="Fardhu Kifayah Jenazah">Modul 4: Pengurusan Jenazah & Kepedulian</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Aksi Konkret</label>
+                            <input type="text" id="ap-action" placeholder="Contoh: Menjaga lisan dan rasa aman kawan di kelas" required class="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Target Perubahan Perilaku</label>
+                            <textarea id="ap-target" rows="2" placeholder="Dampak positif bagi diri sendiri & lingkungan..." required class="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow transition">
+                            <i class="fas fa-plus-circle mr-1"></i> Tambahkan Komitmen Aksi
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Printable Portfolio Card -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                        <h2 class="text-base font-bold text-slate-800 flex items-center">
+                            <i class="fas fa-file-invoice text-emerald-600 mr-2"></i> Portofolio Refleksi & Aksi Siswa
+                        </h2>
+                        <button onclick="printReport()" class="px-4 py-2 bg-slate-900 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition flex items-center">
+                            <i class="fas fa-print mr-2"></i> Cetak / Simpan PDF
+                        </button>
+                    </div>
+
+                    <!-- REPORT SHEET TO PRINT -->
+                    <div id="printable-report" class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-5">
+                        <!-- Kop Sekolah -->
+                        <div class="border-b-2 border-emerald-800 pb-4 flex justify-between items-center">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-emerald-950 uppercase">SMAN 8 SINJAI</h3>
+                                <p class="text-xs text-slate-600 font-semibold">PORTOFOLIO PEMBELAJARAN MENDALAM (DEEP LEARNING)</p>
+                                <p class="text-[11px] text-slate-500">Mata Pelajaran: Pendidikan Agama Islam dan Budi Pekerti (Kelas X)</p>
+                            </div>
+                            <div class="text-right text-xs text-slate-600">
+                                <p class="font-bold text-slate-800">Guru Pengampu:</p>
+                                <p class="font-extrabold text-emerald-900">ISRAYANA, S.Pd.</p>
+                            </div>
+                        </div>
+
+                        <!-- Info Siswa -->
+                        <div class="grid grid-cols-2 gap-4 text-xs bg-white p-3.5 rounded-xl border border-slate-200">
+                            <div>
+                                <span class="text-slate-500">Nama Siswa:</span>
+                                <p id="report-name-display" class="font-bold text-slate-800">-</p>
+                            </div>
+                            <div>
+                                <span class="text-slate-500">Kelas / NISN:</span>
+                                <p id="report-class-display" class="font-bold text-slate-800">-</p>
+                            </div>
+                        </div>
+
+                        <!-- Refleksi & Action Plan Items -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Daftar Komitmen & Jurnal Aksi:</h4>
+                            <div id="action-plan-list" class="space-y-3">
+                                <div class="text-center py-8 text-slate-400">
+                                    <i class="fas fa-clipboard-list text-3xl mb-2"></i>
+                                    <p class="text-xs">Belum ada komitmen aksi. Silakan lengkapi form di samping kanan.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tanda Tangan pengesahan -->
+                        <div class="pt-8 grid grid-cols-2 text-center text-xs text-slate-700">
+                            <div>
+                                <p>Siswa Yang Bersangkutan,</p>
+                                <div class="h-14"></div>
+                                <p id="report-student-sign" class="font-bold underline">( .................................... )</p>
+                            </div>
+                            <div>
+                                <p>Mengetahui,<br>Guru Mata Pelajaran PAI</p>
+                                <div class="h-10"></div>
+                                <p class="font-extrabold text-slate-900 underline">ISRAYANA, S.Pd.</p>
+                                <p class="text-[10px] text-slate-500">NIP. SMAN 8 Sinjai</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER WITH SCHOOL & TEACHER IDENTITY -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1.5">
+            <p class="font-bold text-slate-800">SMAN 8 SINJAI — Media Pembelajaran Digital PAI & Budi Pekerti Kelas X</p>
+            <p>Disusun Oleh Guru Pengampu: <span class="font-extrabold text-emerald-800">ISRAYANA, S.Pd.</span></p>
+            <p class="text-[11px] text-slate-400">Penerapan Alur Pembelajaran Mendalam (*Deep Learning Framework*): Bermakna, Kritis, Reflektif & Kontekstual.</p>
+        </div>
+    </footer>
+
+    <!-- LOGIC SCRIPT -->
+    <script>
+        let currentModuleId = 1;
+        let currentStageId = 1;
+        let badgesEarned = 0;
+        let quizScore = 0;
+        let completedModules = new Set();
+
+        const modulesData = {
+            1: {
+                title: "Berbusana Muslim & Muslimah Sesuai Syariat",
+                badgeName: "Modul 1: Etika Berbusana",
+                stage1: {
+                    title: "Eksplorasi Konseptual: Batasan Aurat & kehormatan Diri",
+                    dalil: "QS. Al-Ahzab [33]: 59 & QS. An-Nur [24]: 31",
+                    conceptText: "Berbusana Muslim/Muslimah di SMAN 8 Sinjai dan kehidupan sehari-hari bukan sekadar formalitas, melainkan wujud ketaatan (*ta'abbudi*) serta penjagaan martabat diri (*hifz an-nafs*). Pakaian syar'i harus memenuhi kriteria: menutup aurat, longgar, tidak menerawang, serta tidak bermaksud pamer (*tabarruj*).",
+                    keyPoints: [
+                        "Menutup aurat sebagai identitas dan pelindung kehormatan keimanan.",
+                        "Mengembangkan rasa percaya diri berbusana sopan di lingkungan media sosial.",
+                        "Membedakan antara prinsip pokok syariat dan pengaruh tren mode sesaat."
+                    ]
+                },
+                stage2: {
+                    caseTitle: "Studi Kasus: Tekanan Tren Media Sosial & Etika Berpakaian",
+                    caseStory: "Aisyah, siswi kelas X SMA, merasa ragu memakai busana syar'i saat berkumpul bersama teman-temannya karena sering disebut 'kuno'. Di Instagram, banyak unggahan pakaian ketat yang mendapatkan pujian dan likes banyak. Aisyah berada pada pilihan antara mengikuti tren agar populer atau konsisten menjaga keanggunan busananya.",
+                    questions: [
+                        "Mengapa pandangan masyarakat modern sering keliru menilai bahwa pakaian sopan membatasi kebebasan berekspresi?",
+                        "Jika kamu adalah sahabat Aisyah di SMAN 8 Sinjai, nasihat berbasis kesadaran nilai Islam apa yang akan kamu berikan?"
+                    ]
+                },
+                stage3: {
+                    prompt: "Refleksikan kebiasaan berpakaianmu sehari-hari. Apakah caramu berbusana saat keluar rumah atau di media sosial sudah menghormati dirimu sendiri dan menjalankan perintah Allah SWT?"
+                },
+                stage4: {
+                    checklist: [
+                        "Saya bertekad memakai pakaian yang memenuhi kriteria menutup aurat dan tidak transparan.",
+                        "Saya tidak akan mengunggah foto di media sosial yang memperlihatkan aurat.",
+                        "Saya menghargai pilihan berpakaian orang lain sambil terus memperelok akhlak diri sendiri."
+                    ]
+                }
+            },
+            2: {
+                title: "Meneladani Asmaul Husna dalam Keseharian",
+                badgeName: "Modul 2: Karakter Asmaul Husna",
+                stage1: {
+                    title: "Eksplorasi Konseptual: Menginternalisasi Sifat Keagungan Allah",
+                    dalil: "QS. Al-A'raf [7]: 180",
+                    conceptText: "Memahami Asmaul Husna di Kelas X bertujuan untuk meneladani sifat mulia Allah SWT dalam tingkah laku nyata: Al-Karim (Pemurah/Mulia), Al-Mu'min (Memberi Rasa Aman), Al-Wakil (Tawakal), Al-Matin (Teguh Pendirian), Al-Jami' (Persatuan), Al-'Adl (Adil), dan Al-Akhir.",
+                    keyPoints: [
+                        "Al-Karim: Menjadi pribadi yang dermawan dan menghormati sesama.",
+                        "Al-Mu'min: Menjaga rasa aman kawan, tidak menyebar hoaks atau perundungan.",
+                        "Al-Matin: Teguh memegang prinsip kejujuran saat ujian sekolah."
+                    ]
+                },
+                stage2: {
+                    caseTitle: "Studi Kasus: Menghadapi Cyberbullying & Gosip Sekolah",
+                    caseStory: "Di grup perpesanan siswa, beredar gosip tidak benar mengenai salah seorang siswa kelas X. Sebagian siswa memperkeruh suasana dengan membagikan ulang pesan tersebut. Andi teringat ajaran sifat Allah *Al-Mu'min* (Maha Memberi Rasa Aman) dan *Al-'Adl* (Maha Adil).",
+                    questions: [
+                        "Bagaimana sifat Al-Mu'min membimbing Andi untuk menghentikan penyebaran berita bohong tersebut?",
+                        "Tindakan nyata apa yang dapat menciptakan suasana kekeluargaan di SMAN 8 Sinjai?"
+                    ]
+                },
+                stage3: {
+                    prompt: "Sifat Asmaul Husna mana yang paling ingin kamu tingkatkan dalam karaktermu semester ini? Tuliskan alasan dan perenungan dirimu:"
+                },
+                stage4: {
+                    checklist: [
+                        "Saya tidak akan menyebarkan informasi yang belum jelas kebenarannya.",
+                        "Saya akan menyisihkan kemampuanku untuk membantu teman yang dalam kesulitan (Al-Karim).",
+                        "Saya akan jujur dan teguh pendirian meskipun menghadapi tantangan (Al-Matin)."
+                    ]
+                }
+            },
+            3: {
+                title: "Menjauhi Pergaulan Bebas dan Zina",
+                badgeName: "Modul 3: Benteng Pergaulan",
+                stage1: {
+                    title: "Eksplorasi Konseptual: Larangan Mendekati Perbuatan Zina",
+                    dalil: "QS. Al-Isra' [17]: 32",
+                    conceptText: "Islam secara tegas melarang segala hal yang mendekati perbuatan zina (*la taqrabu az-zina*). Benteng ini dibangun melalui kontrol diri (*gadhul bashar*), menjaga batas pergaulan, serta menggunakan waktu muda untuk kegiatan akademik dan seni budaya yang produktif.",
+                    keyPoints: [
+                        "Menghindari kausalitas penyebab rusaknya tatanan etika remaja.",
+                        "Menjaga pandangan dan kehormatan di dunia nyata maupun media sosial.",
+                        "Menyeleksi lingkaran pertemanan (*circle*) yang saling mendukung kebaikan."
+                    ]
+                },
+                stage2: {
+                    caseTitle: "Studi Kasus: Tekanan Kawan Sebaya (*Peer Pressure*)",
+                    caseStory: "Rian sering diejek teman pergaulannya karena menolak ikut dalam aktivitas keluyuran malam dan pacaran di luar batas norma. Rian merasa dilema antara ingin diterima kawan atau menjaga prinsip moral keagamaannya.",
+                    questions: [
+                        "Mengapa keberanian berkata 'TIDAK' pada ajakan negatif merupakan bentuk kekuatan karakter siswa unggul?",
+                        "Strategi apa yang efektif bagi Rian agar tetap memiliki hubungan sosial yang sehat tanpa mengorbankan prinsip syariat?"
+                    ]
+                },
+                stage3: {
+                    prompt: "Tuliskan batas-batas pribadi (*personal boundaries*) yang kamu tetapkan untuk menjaga kesucian pergaulanmu di masa remaja:"
+                },
+                stage4: {
+                    checklist: [
+                        "Saya menjaga norma sopan santun dan etika dalam berinteraksi dengan lawan jenis.",
+                        "Saya menggunakan waktu luang untuk mengembangkan bakat dan berprestasi.",
+                        "Saya berani menolak ajakan yang melanggar norma dan aturan hukum."
+                    ]
+                }
+            },
+            4: {
+                title: "Pengurusan Jenazah (Fardhu Kifayah)",
+                badgeName: "Modul 4: Kepedulian Sosial",
+                stage1: {
+                    title: "Eksplorasi Konseptual: Tata Cara & Kewajiban Terhadap Jenazah",
+                    dalil: "Hadis Riwayat Muslim tentang Kewajiban Sesama Muslim",
+                    conceptText: "Pengurusan jenazah merupakan kewajiban kolektif (*Fardhu Kifayah*) yang mengandung nilai empati kemanusiaan yang tinggi. Tahapan utama meliputi: 1) Memandikan, 2) Mengafani, 3) Menyolatkan (4 Takbir), dan 4) Menguburkan.",
+                    keyPoints: [
+                        "Memandikan: Memastikan kesucian jenazah dengan lembut dan menutup auratnya.",
+                        "Mengafani: Menggunakan kain putih bersih sesuai syariat.",
+                        "Menyolatkan: Shalat tanpa ruku' dan sujud sebanyak 4 kali takbir.",
+                        "Menguburkan: Memasukkan ke liang lahad dengan penuh penghormatan."
+                    ]
+                },
+                stage2: {
+                    caseTitle: "Studi Kasus: Kepedulian Remaja di Waktu Duka Warga",
+                    caseStory: "Di sebuah pemukiman, terjadi duka warga. Sebagian besar pemuda enggan terlibat membantu pengurusan jenazah karena merasa hal tersebut hanya tugas orang tua atau tokoh agama.",
+                    questions: [
+                        "Mengapa anggapan bahwa perawatan jenazah hanya tugas generasi tua merupakan pemikiran keliru?",
+                        "Bagaimana pemuda SMAN 8 Sinjai dapat menunjukkan kepedulian sosial di masyarakat saat duka terjadi?"
+                    ]
+                },
+                stage3: {
+                    prompt: "Kematian adalah hal pasti. Bekal kebaikan dan karakter apa yang ingin kamu siapkan agar hidupmu memberikan manfaat bagi sesama?"
+                },
+                stage4: {
+                    checklist: [
+                        "Saya mempelajari dan menghafal doa-doa shalat jenazah.",
+                        "Saya bertekad untuk peduli dan bertakziyah saat ada kerabat/tetangga berduka.",
+                        "Saya menjadikan pengingat kematian sebagai motivasi tidak menunda kebaikan."
+                    ]
+                }
+            }
+        };
+
+        let simulationSteps = [
+            { id: 3, text: "Menyolatkan Jenazah (4 Takbir tanpa ruku/sujud)", correctOrder: 3 },
+            { id: 1, text: "Memandikan Jenazah dengan Air Bersih & Suci", correctOrder: 1 },
+            { id: 4, text: "Menguburkan Jenazah di Liang Lahad Menghadap Kiblat", correctOrder: 4 },
+            { id: 2, text: "Mengafani Jenazah dengan Kain Putih Longgar", correctOrder: 2 }
+        ];
+
+        const quizData = [
+            {
+                question: "1. Seorang siswa SMAN 8 Sinjai mendapati teman kelasnya membagikan foto pribadi yang kurang sopan di medsos. Berdasarkan nilai berbusana muslim dan sifat Al-Mu'min, tindakan terbaik adalah...",
+                options: [
+                    "A. Menegur dan mengingatkan secara santun via pesan pribadi (DM) demi menjaga kehormatan temannya.",
+                    "B. Menertawakannya di kolom komentar agar temannya merasa malu dan sadar.",
+                    "C. Menyebarkan foto tersebut ke grup lain untuk bahan pembicaraan.",
+                    "D. Mengabaikannya saja karena tidak ada hubungannya dengan diri sendiri."
+                ],
+                correct: 0,
+                explanation: "Menasihati secara pribadi (*al-nashihah bi al-sirr*) menjaga nama baik saudara dan mencerminkan sifat memberi rasa aman (Al-Mu'min)."
+            },
+            {
+                question: "2. Mengapa dalam ajaran Islam perbuatan yang 'mendekati' zina (seperti berduaan tanpa mahram/konten porno) dilarang secara tegas?",
+                options: [
+                    "A. Karena perbuatan awal tersebut merupakan pemicu kerusakan moral yang mengikis kontrol diri.",
+                    "B. Hanya aturan formalitas yang tidak ada dampaknya di masa depan.",
+                    "C. Agar remaja tidak memiliki teman bergaul di sekolah.",
+                    "D. Karena Islam melarang interaksi sosial antar sesama manusia."
+                ],
+                correct: 0,
+                explanation: "Prinsip *Sadd adz-Dzarī'ah* (menutup pintu kerusakan) mengajarkan mencegah sebab awal lebih utama dari mengobati akibat buruk."
+            },
+            {
+                question: "3. Pada pelaksanaan Shalat Jenazah, pada takbir ketiga doa yang dibaca adalah...",
+                options: [
+                    "A. Niat shalat jenazah.",
+                    "B. Membaca Surah Al-Fatihah.",
+                    "C. Doa ampunan dan rahmat khusus untuk jenazah.",
+                    "D. Membaca Shalawat Nabi."
+                ],
+                correct: 2,
+                explanation: "Takbir 1: Al-Fatihah, Takbir 2: Shalawat, Takbir 3: Doa Ampunan untuk Jenazah, Takbir 4: Doa Keberkahan."
+            }
+        ];
+
+        function switchTab(tabName) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(`sec-${tabName}`).classList.remove('hidden');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            if (tabName === 'simulations') renderSimulation();
+            if (tabName === 'quiz') renderQuiz();
+        }
+
+        function loadModule(modId) {
+            currentModuleId = modId;
+            currentStageId = 1;
+
+            for (let i = 1; i <= 4; i++) {
+                const card = document.getElementById(`mod-card-${i}`);
+                if (i === modId) {
+                    card.classList.add('border-emerald-500');
+                    card.classList.remove('border-transparent');
+                } else {
+                    card.classList.remove('border-emerald-500');
+                    card.classList.add('border-transparent');
+                }
+            }
+
+            const mod = modulesData[modId];
+            document.getElementById('current-mod-badge').innerText = `MODUL ${modId} HASIL PEMBELAJARAN`;
+            document.getElementById('current-mod-title').innerText = mod.title;
+
+            updateStageUI();
+        }
+
+        function setStage(stageId) {
+            currentStageId = stageId;
+            updateStageUI();
+        }
+
+        function changeStage(dir) {
+            if (dir === 'next' && currentStageId < 4) currentStageId++;
+            else if (dir === 'prev' && currentStageId > 1) currentStageId--;
+            updateStageUI();
+        }
+
+        function updateStageUI() {
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`stage-btn-${i}`);
+                if (i === currentStageId) {
+                    btn.className = "p-3 rounded-xl bg-emerald-800 border-2 border-gold-400 text-white text-xs font-semibold flex flex-col items-center transition";
+                    btn.querySelector('span').className = "w-6 h-6 rounded-full bg-gold-400 text-emerald-950 font-bold flex items-center justify-center text-xs mb-1";
+                } else {
+                    btn.className = "p-3 rounded-xl bg-emerald-950/40 border border-emerald-700 text-emerald-300 hover:bg-emerald-800/50 text-xs font-semibold flex flex-col items-center transition";
+                    btn.querySelector('span').className = "w-6 h-6 rounded-full bg-emerald-700 text-white font-bold flex items-center justify-center text-xs mb-1";
+                }
+            }
+
+            const mod = modulesData[currentModuleId];
+            const contentArea = document.getElementById('module-content-area');
+
+            if (currentStageId === 1) {
+                contentArea.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-2 text-emerald-700 font-bold text-xs sm:text-sm">
+                            <i class="fas fa-book text-gold-500"></i>
+                            <span>TAHAP 1: EKSPLORASI KONSEPTUAL & DALIL SYARIAT</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800">${mod.stage1.title}</h3>
+                        <div class="p-4 bg-emerald-50 border-l-4 border-emerald-600 rounded-r-xl">
+                            <span class="text-xs font-bold text-emerald-800 uppercase tracking-wide">Rujukan Dalil / Al-Qur'an:</span>
+                            <p class="text-sm font-bold text-emerald-950 mt-0.5">${mod.stage1.dalil}</p>
+                        </div>
+                        <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">${mod.stage1.conceptText}</p>
+                        <div class="pt-2">
+                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Poin Pembelajaran Kunci:</h4>
+                            <ul class="space-y-2">
+                                ${mod.stage1.keyPoints.map(pt => `<li class="flex items-start text-xs text-slate-600"><i class="fas fa-check text-emerald-500 mr-2 mt-0.5"></i><span>${pt}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } else if (currentStageId === 2) {
+                contentArea.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-2 text-amber-700 font-bold text-xs sm:text-sm">
+                            <i class="fas fa-users-viewfinder text-amber-500"></i>
+                            <span>TAHAP 2: ANALISIS KASUS & PENALARAN KRITIS</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800">${mod.stage2.caseTitle}</h3>
+                        <div class="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl text-slate-700 text-xs sm:text-sm leading-relaxed">
+                            <p>${mod.stage2.caseStory}</p>
+                        </div>
+                        <div class="space-y-3 pt-1">
+                            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Pertanyaan Analitis Siswa SMAN 8 Sinjai:</h4>
+                            ${mod.stage2.questions.map((q, idx) => `
+                                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                                    <p class="text-xs font-bold text-slate-800">${idx+1}. ${q}</p>
+                                    <textarea rows="2" placeholder="Tuliskan jawaban analitis solutifmu..." class="w-full text-xs p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none bg-white"></textarea>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (currentStageId === 3) {
+                contentArea.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-2 text-purple-700 font-bold text-xs sm:text-sm">
+                            <i class="fas fa-pen-nib text-purple-500"></i>
+                            <span>TAHAP 3: JURNAL REFLEKSI DIRI (MINDFULNESS)</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800">Perenungan Pribadi Siswa</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm">${mod.stage3.prompt}</p>
+                        <div class="space-y-3">
+                            <textarea id="reflection-input" rows="5" placeholder="Tuliskan refleksi dirimu secara jujur di hadapan Allah SWT..." class="w-full text-xs sm:text-sm p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-slate-50/50"></textarea>
+                            <button onclick="saveReflection()" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl transition shadow flex items-center">
+                                <i class="fas fa-save mr-2"></i> Simpan Refleksi Diri
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (currentStageId === 4) {
+                contentArea.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-2 text-teal-700 font-bold text-xs sm:text-sm">
+                            <i class="fas fa-seedling text-teal-500"></i>
+                            <span>TAHAP 4: AKSI NYATA & KOMITMEN SEHARI-HARI</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800">Komitmen Karakter Muslim</h3>
+                        <p class="text-slate-600 text-xs sm:text-sm">Pilih dan centang komitmen aksi nyata yang siap kamu lakukan:</p>
+                        <div class="space-y-3 pt-1">
+                            ${mod.stage4.checklist.map(item => `
+                                <label class="flex items-start space-x-3 p-3.5 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-emerald-50/50 transition">
+                                    <input type="checkbox" class="mt-0.5 h-4 w-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500">
+                                    <span class="text-xs text-slate-700 font-medium leading-relaxed">${item}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="pt-3">
+                            <button onclick="completeModule(${currentModuleId})" class="w-full py-3 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition flex justify-center items-center">
+                                <i class="fas fa-award text-gold-400 text-lg mr-2"></i> Selesaikan Modul Ini & Klaim Lencana
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function saveReflection() {
+            const text = document.getElementById('reflection-input').value.trim();
+            if (!text) {
+                showToast("Tuliskan refleksi dirimu terlebih dahulu.", "warning");
+                return;
+            }
+            showToast("Refleksi diri berhasil disimpan!", "success");
+        }
+
+        function completeModule(modId) {
+            if (!completedModules.has(modId)) {
+                completedModules.add(modId);
+                badgesEarned++;
+                
+                document.getElementById(`mod-check-${modId}`).className = "fas fa-check-circle text-emerald-500 text-lg";
+                document.getElementById('overall-progress-text').innerText = `${completedModules.size} / 4 Modul Selesai`;
+                document.getElementById('overall-progress-bar').style.width = `${(completedModules.size / 4) * 100}%`;
+                document.getElementById('badge-count').innerText = badgesEarned;
+
+                showToast(`Selamat! Lencana diraih: ${modulesData[modId].badgeName}`, "success");
+            } else {
+                showToast("Modul ini telah kamu selesaikan.", "info");
+            }
+        }
+
+        // SIMULASI FARDHU KIFAYAH
+        function renderSimulation() {
+            const container = document.getElementById('sim-steps-container');
+            container.innerHTML = '';
+
+            simulationSteps.forEach((step, index) => {
+                const itemHtml = `
+                    <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-xs flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-7 h-7 bg-slate-100 text-slate-700 rounded-lg flex items-center justify-center font-bold text-xs">${index + 1}</span>
+                            <span class="text-xs sm:text-sm font-semibold text-slate-800">${step.text}</span>
+                        </div>
+                        <div class="flex space-x-1">
+                            <button onclick="moveSimStep(${index}, -1)" ${index === 0 ? 'disabled class="opacity-20 text-slate-400 p-2"' : 'class="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg"'}>
+                                <i class="fas fa-arrow-up text-xs"></i>
+                            </button>
+                            <button onclick="moveSimStep(${index}, 1)" ${index === simulationSteps.length - 1 ? 'disabled class="opacity-20 text-slate-400 p-2"' : 'class="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg"'}>
+                                <i class="fas fa-arrow-down text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += itemHtml;
+            });
+        }
+
+        function moveSimStep(index, direction) {
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= simulationSteps.length) return;
+
+            const temp = simulationSteps[index];
+            simulationSteps[index] = simulationSteps[targetIndex];
+            simulationSteps[targetIndex] = temp;
+
+            renderSimulation();
+        }
+
+        function checkSimulationOrder() {
+            let isCorrect = true;
+            for (let i = 0; i < simulationSteps.length; i++) {
+                if (simulationSteps[i].correctOrder !== i + 1) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            const feedback = document.getElementById('sim-feedback');
+            feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if (isCorrect) {
+                feedback.classList.add('bg-emerald-100', 'text-emerald-900');
+                feedback.innerHTML = `
+                    <i class="fas fa-check-circle text-emerald-600 text-base mr-1"></i>
+                    <strong>Urutan Tepat Syariat!</strong> (1. Memandikan → 2. Mengafani → 3. Menyolatkan → 4. Menguburkan).
+                `;
+                showToast("Urutan Fardhu Kifayah Benar!", "success");
+            } else {
+                feedback.classList.add('bg-rose-100', 'text-rose-900');
+                feedback.innerHTML = `
+                    <i class="fas fa-times-circle text-rose-600 text-base mr-1"></i>
+                    <strong>Urutan Belum Tepat.</strong> Pastikan jenazah dimandikan terlebih dulu, diafani, dishalatkan, baru dikuburkan.
+                `;
+            }
+        }
+
+        // KUIS LOGIC
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q, qIdx) => {
+                const qHtml = `
+                    <div class="mb-6 p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
+                        <h3 class="font-bold text-slate-800 text-xs sm:text-sm leading-relaxed">${q.question}</h3>
+                        <div class="space-y-2 pt-1">
+                            ${q.options.map((opt, oIdx) => `
+                                <button onclick="selectAnswer(${qIdx}, ${oIdx})" id="q-opt-${qIdx}-${oIdx}" class="w-full text-left p-3 bg-white border border-slate-200 hover:border-emerald-400 rounded-xl text-xs text-slate-700 transition flex items-center justify-between">
+                                    <span>${opt}</span>
+                                    <i class="fas fa-circle text-slate-200 text-xs"></i>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="quiz-exp-${qIdx}" class="hidden p-3 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs rounded-xl">
+                            <strong>Penjelasan Guru (ISRAYANA, S.Pd.):</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += qHtml;
+            });
+        }
+
+        function selectAnswer(qIdx, oIdx) {
+            const q = quizData[qIdx];
+            const expBox = document.getElementById(`quiz-exp-${qIdx}`);
+            
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`q-opt-${qIdx}-${i}`);
+                btn.disabled = true;
+
+                if (i === q.correct) {
+                    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                    btn.querySelector('i').className = "fas fa-check-circle text-emerald-600 text-xs";
+                } else if (i === oIdx && oIdx !== q.correct) {
+                    btn.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-900');
+                    btn.querySelector('i').className = "fas fa-times-circle text-rose-500 text-xs";
+                }
+            }
+
+            if (oIdx === q.correct) {
+                quizScore += 10;
+                document.getElementById('quiz-score').innerText = `${quizScore} Poin`;
+            }
+
+            expBox.classList.remove('hidden');
+        }
+
+        // AKSI NYATA & PORTOFOLIO PRINTABLE LOGIC
+        let actionPlans = [];
+
+        function saveActionPlan(e) {
+            e.preventDefault();
+            const name = document.getElementById('ap-student-name').value.trim();
+            const studentClass = document.getElementById('ap-student-class').value.trim();
+            const moduleName = document.getElementById('ap-module').value;
+            const action = document.getElementById('ap-action').value.trim();
+            const target = document.getElementById('ap-target').value.trim();
+
+            if (!name || !action || !target) return;
+
+            // Update Name Display
+            document.getElementById('report-name-display').innerText = name;
+            document.getElementById('report-class-display').innerText = studentClass;
+            document.getElementById('report-student-sign').innerText = `( ${name} )`;
+
+            const newPlan = {
+                id: Date.now(),
+                moduleName,
+                action,
+                target,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+            };
+
+            actionPlans.unshift(newPlan);
+            document.getElementById('ap-action').value = '';
+            document.getElementById('ap-target').value = '';
+
+            renderActionPlans();
+            showToast("Komitmen Aksi ditambahkan!", "success");
+        }
+
+        function renderActionPlans() {
+            const list = document.getElementById('action-plan-list');
+            if (actionPlans.length === 0) return;
+
+            list.innerHTML = '';
+            actionPlans.forEach(plan => {
+                const item = `
+                    <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1.5 text-xs">
+                        <div class="flex justify-between items-start">
+                            <span class="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-[10px]">${plan.moduleName}</span>
+                            <span class="text-[10px] text-slate-400">${plan.date}</span>
+                        </div>
+                        <p class="font-bold text-slate-800">${plan.action}</p>
+                        <p class="text-slate-600"><strong>Target:</strong> ${plan.target}</p>
+                    </div>
+                `;
+                list.innerHTML += item;
+            });
+        }
+
+        function printReport() {
+            const name = document.getElementById('report-name-display').innerText;
+            if (name === '-') {
+                showToast("Silakan isi nama dan komitmen aksi terlebih dahulu.", "warning");
+                return;
+            }
+            window.print();
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = msg;
+            if (type === "warning") {
+                toastIcon.className = "fas fa-exclamation-circle text-amber-400 text-xl";
+            } else if (type === "info") {
+                toastIcon.className = "fas fa-info-circle text-sky-400 text-xl";
+            } else {
+                toastIcon.className = "fas fa-check-circle text-gold-400 text-xl";
+            }
+
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        window.onload = function() {
+            loadModule(1);
+        };
+    </script>
+</body>
+</html>
